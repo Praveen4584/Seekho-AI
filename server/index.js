@@ -218,7 +218,7 @@ app.use((error, _request, response, _next) => {
       : invalidApiKey
         ? "Gemini rejected the API key. Replace GEMINI_API_KEY in the root .env with a valid key."
         : invalidModel
-          ? "The configured Gemini model is unavailable. Check GEMINI_MODEL in the root .env file."
+          ? "Neither configured Gemini model is available. Check GEMINI_MODEL and GEMINI_FALLBACK_MODEL in the root .env file."
           : rateLimited
             ? "Gemini API rate limit reached. Please check your Google AI Studio usage and try again later."
             : providerBusy

@@ -8,16 +8,24 @@ import {
 } from "./prompts.js";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
+const DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const MODEL_TIMEOUT_MS = 45_000;
 
-function getModel() {
+function getModels() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is missing. Add it to the root .env file.");
   }
 
   const client = new GoogleGenerativeAI(apiKey);
-  return client.getGenerativeModel({ model: process.env.GEMINI_MODEL || DEFAULT_MODEL });
+  const modelNames = [
+    process.env.GEMINI_MODEL || DEFAULT_MODEL,
+    process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL,
+  ];
+  return [...new Set(modelNames)].map((name) => ({
+    name,
+    model: client.getGenerativeModel({ model: name }),
+  }));
 }
 
 async function requestWithTimeout(request) {
@@ -34,9 +42,34 @@ async function requestWithTimeout(request) {
   }
 }
 
+export async function requestWithModelFallback(models, content) {
+  if (models.length === 0) {
+    throw new Error("No Gemini models are configured.");
+  }
+
+  for (let index = 0; index < models.length; index += 1) {
+    try {
+      return await requestWithTimeout(() => models[index].model.generateContent(content));
+    } catch (error) {
+      if (index === models.length - 1) {
+        if (index === 0) throw error;
+        const combinedError = new Error(
+          `Gemini model "${models[0].name}" failed and fallback model "${models[index].name}" also failed: ${error.message}`,
+          { cause: error },
+        );
+        if (error.status !== undefined) combinedError.status = error.status;
+        throw combinedError;
+      }
+
+      console.warn(
+        `Gemini model "${models[index].name}" failed; retrying with fallback model "${models[index + 1].name}".`,
+      );
+    }
+  }
+}
+
 export async function generateText(prompt) {
-  const model = getModel();
-  const result = await requestWithTimeout(() => model.generateContent(prompt));
+  const result = await requestWithModelFallback(getModels(), prompt);
   return result.response.text().trim();
 }
 
@@ -100,17 +133,14 @@ function validateAnalysis(value) {
 }
 
 export async function analyzeImage({ mimeType, base64, language }) {
-  const model = getModel();
   const prompt = `${IMAGE_ANALYSIS_PROMPT}\nStudent's preferred language: ${language}. Transcribe the work faithfully.`;
   let lastError;
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const result = await requestWithTimeout(() =>
-      model.generateContent([
-        prompt,
-        { inlineData: { mimeType, data: base64 } },
-      ]),
-    );
+    const result = await requestWithModelFallback(getModels(), [
+      prompt,
+      { inlineData: { mimeType, data: base64 } },
+    ]);
     try {
       return validateAnalysis(parseJsonObject(result.response.text()));
     } catch (error) {

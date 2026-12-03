@@ -18,7 +18,7 @@ Requirements: Node.js 20+ and a Gemini API key from Google AI Studio.
    Copy-Item .env.example .env
    ```
 
-   `GEMINI_MODEL` defaults to `gemini-3.8-flash`; `PORT` defaults to `3001`. Keep `.env` private—it is ignored by Git.
+   `GEMINI_MODEL` defaults to `gemini-3.8-flash`, and `GEMINI_FALLBACK_MODEL` defaults to `gemini-3.5-flash-lite`. If the primary model request fails, the server retries it with the fallback model. `PORT` defaults to `3001`. Keep `.env` private—it is ignored by Git.
 
 3. Start the API and Vite client together:
 
