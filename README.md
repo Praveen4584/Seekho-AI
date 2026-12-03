@@ -50,7 +50,7 @@ See [`server/test-samples/README.md`](server/test-samples/README.md) for three s
 
 ## Demo
 
-Demo video: [add demo video link]
+Demo video: https://drive.google.com/file/d/1Ij7DAo6dFHacgEV-xUtCR-FPT0cflU1E/view?usp=sharing
 
 ## Example output
 
