@@ -39,6 +39,7 @@ Requirements: Node.js 20+ and a Gemini API key from Google AI Studio.
 
 - The browser sends the chosen image and language to `POST /api/analyze`. The server validates the upload, asks Gemini Vision to transcribe each step without correcting it, and validates the returned JSON (retrying once if malformed).
 - The first incorrect step and its explanation are kept only in the server's in-memory session map. The API returns the question, transcription, first wrong step, and tutor message—never the hidden explanation or correct solution.
+- When a mistake is found, the steps panel explains the likely error category and distinguishes valid earlier work from later steps that may depend on the first mistake. It gives a concept-level explanation without printing the corrected line or final answer.
 - The tutor begins at hint level 1. Wrong or confused replies advance a four-level ladder: re-check the step, a guiding question, a worked parallel example, and tiny sub-steps. Confusion also asks the model to change explanation style. A correct reply ends tutoring and offers practice; continued difficulty after two tries at level 4 suggests asking a teacher.
 - Gemini classifies replies separately from tutor wording. Resolved students get a fresh question on the same concept (slightly harder for quick learners), without an answer.
 - Sessions live in server memory for up to two hours. Notebook images are sent to Gemini for analysis and are not persisted by this app.

@@ -102,6 +102,14 @@ a { color: inherit; text-decoration: none; }
 .wrong-label { padding: 4px 7px; border-radius: 20px; color: #9c5847; background: #f7e6dd; font-size: 8px; font-weight: 700; white-space: nowrap; }
 .all-correct { margin-top: 13px; padding: 11px 12px; border-radius: 8px; color: #34765c; background: #eff6f0; font-size: 11px; }
 .all-correct span { margin-right: 6px; color: #bb8b4e; }
+.step-breakdown { margin-top: 14px; padding: 13px; border: 1px solid #e8e9df; border-radius: 9px; background: #fbfbf7; }
+.step-breakdown > h3 { margin: 0 0 9px; color: #455149; font-size: 11px; font-weight: 700; }
+.step-breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.breakdown-item { min-width: 0; padding: 10px 11px; border-radius: 7px; }
+.breakdown-item h4 { margin: 0 0 5px; font-size: 10px; font-weight: 700; }
+.breakdown-item p { margin: 0; font-size: 10px; line-height: 1.6; }
+.breakdown-wrong { color: #805044; background: #fff3ed; }
+.breakdown-right { color: #42644e; background: #eef5ef; }
 
 .chat-panel { padding-bottom: 16px; }
 .chat-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -170,6 +178,7 @@ a { color: inherit; text-decoration: none; }
   .welcome h1 em { letter-spacing: -1px; }
   .step-row { grid-template-columns: 23px minmax(0, 1fr); gap: 8px; }
   .wrong-label { grid-column: 2; justify-self: start; margin-top: -3px; }
+  .step-breakdown-grid { grid-template-columns: 1fr; }
   .chat-header { gap: 6px; }
   .hint-badge { padding: 6px 7px; font-size: 8px; }
   .practice-card { align-items: stretch; flex-direction: column; }

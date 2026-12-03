@@ -122,7 +122,7 @@ export default function App() {
         <div className="right-column">
           {analysis ? (
             <>
-              <StepsView analysis={analysis} />
+              <StepsView analysis={analysis} language={language} />
               <TutorChat
                 messages={messages}
                 onSend={handleReply}
