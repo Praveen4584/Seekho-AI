@@ -52,6 +52,28 @@ See [`server/test-samples/README.md`](server/test-samples/README.md) for three s
 
 Demo video: [add demo video link]
 
+## Example output
+
+NotebookTutor is designed to recognise both a correct solution and the **first** place where a student's working goes off track. The result screen keeps the original question and each transcribed line visible, then adapts its feedback to the attempt.
+
+### Correct working
+
+<!-- Add the supplied correct-output screenshot as docs/screenshots/correct-working.png. -->
+
+![Correct working result](docs/screenshots/correct-working.png)
+
+For a correct attempt such as `2x + 5 = 11`, the app lists the student's steps (`2x = 11 - 5`, `2x = 6`, `x = 3`) and confirms that the working looks good. It then starts a friendly conversation and can offer a slightly more challenging question, without turning the result into a long solution dump.
+
+### First-step feedback
+
+<!-- Add the supplied incorrect-output screenshot as docs/screenshots/first-step-feedback.png. -->
+
+![First incorrect step feedback](docs/screenshots/first-step-feedback.png)
+
+When a student writes `2x = 11 + 5`, NotebookTutor marks only that first incorrect line and labels it “Let’s revisit.” The step-by-step feedback explains the idea behind the issue: moving a term across an equals sign requires the inverse operation so both sides stay equivalent. Later lines remain visible but are treated as needing a re-check because they depend on that first mistake.
+
+The tutor then asks a small guiding question—rather than showing the corrected line or final answer—to help the student find and fix the error themselves. This keeps the feedback supportive and focused on understanding.
+
 ## Credits
 
 - React and React DOM
