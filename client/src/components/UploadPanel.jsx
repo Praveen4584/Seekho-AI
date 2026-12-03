@@ -113,7 +113,7 @@ export default function UploadPanel({
       >
         {loading ? <><span className="spinner" /> Reading your work…</> : hasAnalysis ? "Check another photo" : "Read my working"}
       </button>
-      <p className="privacy-note"><span aria-hidden="true">✦</span> Not stored here · sent to OpenAI to read.</p>
+      <p className="privacy-note"><span aria-hidden="true">✦</span> Not stored here · sent to Gemini to read.</p>
     </section>
   );
 }

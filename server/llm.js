@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import {
   HARDER_PRACTICE_PROMPT,
   IMAGE_ANALYSIS_PROMPT,
@@ -7,22 +7,17 @@ import {
   TUTOR_PROMPT,
 } from "./prompts.js";
 
-const DEFAULT_MODEL = "gpt-4o-mini";
+const DEFAULT_MODEL = "gemini-3.8-flash";
 const MODEL_TIMEOUT_MS = 45_000;
-let client;
 
-function getClient() {
-  const apiKey = process.env.OPENAI_API_KEY;
+function getModel() {
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error("OPENAI_API_KEY is missing. Add it to the root .env file.");
+    throw new Error("GEMINI_API_KEY is missing. Add it to the root .env file.");
   }
 
-  client ??= new OpenAI({ apiKey, timeout: MODEL_TIMEOUT_MS });
-  return client;
-}
-
-function getModelName() {
-  return process.env.OPENAI_MODEL || DEFAULT_MODEL;
+  const client = new GoogleGenerativeAI(apiKey);
+  return client.getGenerativeModel({ model: process.env.GEMINI_MODEL || DEFAULT_MODEL });
 }
 
 async function requestWithTimeout(request) {
@@ -40,17 +35,9 @@ async function requestWithTimeout(request) {
 }
 
 export async function generateText(prompt) {
-  const result = await requestWithTimeout(() =>
-    getClient().responses.create({
-      model: getModelName(),
-      input: prompt,
-      store: false,
-    }),
-  );
-  if (typeof result.output_text !== "string") {
-    throw new Error("OpenAI returned an empty text response.");
-  }
-  return result.output_text.trim();
+  const model = getModel();
+  const result = await requestWithTimeout(() => model.generateContent(prompt));
+  return result.response.text().trim();
 }
 
 function parseJsonObject(text) {
@@ -113,31 +100,19 @@ function validateAnalysis(value) {
 }
 
 export async function analyzeImage({ mimeType, base64, language }) {
+  const model = getModel();
   const prompt = `${IMAGE_ANALYSIS_PROMPT}\nStudent's preferred language: ${language}. Transcribe the work faithfully.`;
   let lastError;
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const result = await requestWithTimeout(() =>
-      getClient().responses.create({
-        model: getModelName(),
-        input: [
-          {
-            role: "user",
-            content: [
-              { type: "input_text", text: prompt },
-              {
-                type: "input_image",
-                image_url: `data:${mimeType};base64,${base64}`,
-                detail: "auto",
-              },
-            ],
-          },
-        ],
-        store: false,
-      }),
+      model.generateContent([
+        prompt,
+        { inlineData: { mimeType, data: base64 } },
+      ]),
     );
     try {
-      return validateAnalysis(parseJsonObject(result.output_text));
+      return validateAnalysis(parseJsonObject(result.response.text()));
     } catch (error) {
       lastError = error;
     }

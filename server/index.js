@@ -204,23 +204,25 @@ app.use((error, _request, response, _next) => {
   }
 
   console.error("NotebookTutor request failed:", error);
-  const missingApiKey = error.message?.includes("OPENAI_API_KEY");
-  const invalidApiKey = error.status === 401;
-  const invalidModel = error.status === 404;
-  const rateLimited = error.status === 429;
-  const providerBusy = error.status >= 500;
+  const errorMessage = error.message ?? "";
+  const providerStatus = error.status ?? Number(errorMessage.match(/\[(\d{3})\s/)?.[1]);
+  const missingApiKey = errorMessage.includes("GEMINI_API_KEY");
+  const invalidApiKey = providerStatus === 401 || /API key not valid/i.test(errorMessage);
+  const invalidModel = providerStatus === 404;
+  const rateLimited = providerStatus === 429;
+  const providerBusy = providerStatus >= 500;
   const status = missingApiKey || invalidApiKey || invalidModel || rateLimited || providerBusy ? 503 : 502;
   response.status(status).json({
     error: missingApiKey
-      ? "The tutor is not configured yet. Add OPENAI_API_KEY to the root .env file."
+      ? "The tutor is not configured yet. Add GEMINI_API_KEY to the root .env file."
       : invalidApiKey
-        ? "OpenAI rejected the API key. Replace OPENAI_API_KEY in the root .env with a valid key."
+        ? "Gemini rejected the API key. Replace GEMINI_API_KEY in the root .env with a valid key."
         : invalidModel
-          ? "The configured OpenAI model is unavailable. Check OPENAI_MODEL in the root .env file."
+          ? "The configured Gemini model is unavailable. Check GEMINI_MODEL in the root .env file."
           : rateLimited
-            ? "OpenAI rate limit or credit limit reached. Check your API usage and billing, then try again."
+            ? "Gemini API rate limit reached. Please check your Google AI Studio usage and try again later."
             : providerBusy
-              ? "OpenAI is temporarily busy. Please wait a moment and try again."
+              ? "Gemini is temporarily busy. Please wait a moment and try again."
               : "The tutor couldn’t finish that just now. Please try again in a moment.",
   });
 });

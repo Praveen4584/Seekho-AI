@@ -4,7 +4,7 @@ A Class 10 CBSE/NCERT maths tutoring prototype. Upload a photo of a question and
 
 ## Run locally
 
-Requirements: Node.js 20+ and an OpenAI API key with API billing enabled.
+Requirements: Node.js 20+ and a Gemini API key from Google AI Studio.
 
 1. From this project folder, install dependencies:
 
@@ -12,13 +12,13 @@ Requirements: Node.js 20+ and an OpenAI API key with API billing enabled.
    npm install
    ```
 
-2. Copy `.env.example` to `.env` and add your key to `OPENAI_API_KEY`. For example, in PowerShell:
+2. Copy `.env.example` to `.env` and add your key to `GEMINI_API_KEY`. For example, in PowerShell:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-   `OPENAI_MODEL` defaults to `gpt-4o-mini`; `PORT` defaults to `3001`. Keep `.env` private—it is ignored by Git.
+   `GEMINI_MODEL` defaults to `gemini-3.8-flash`; `PORT` defaults to `3001`. Keep `.env` private—it is ignored by Git.
 
 3. Start the API and Vite client together:
 
@@ -37,11 +37,11 @@ Requirements: Node.js 20+ and an OpenAI API key with API billing enabled.
 
 ## How it works
 
-- The browser sends the chosen image and language to `POST /api/analyze`. The server validates the upload, asks OpenAI's vision-capable Responses API to transcribe each step without correcting it, and validates the returned JSON (retrying once if malformed).
+- The browser sends the chosen image and language to `POST /api/analyze`. The server validates the upload, asks Gemini Vision to transcribe each step without correcting it, and validates the returned JSON (retrying once if malformed).
 - The first incorrect step and its explanation are kept only in the server's in-memory session map. The API returns the question, transcription, first wrong step, and tutor message—never the hidden explanation or correct solution.
 - The tutor begins at hint level 1. Wrong or confused replies advance a four-level ladder: re-check the step, a guiding question, a worked parallel example, and tiny sub-steps. Confusion also asks the model to change explanation style. A correct reply ends tutoring and offers practice; continued difficulty after two tries at level 4 suggests asking a teacher.
-- OpenAI classifies replies separately from tutor wording. Resolved students get a fresh question on the same concept (slightly harder for quick learners), without an answer.
-- Sessions live in server memory for up to two hours. Notebook images are sent to OpenAI for analysis with response storage disabled, and are not persisted by this app.
+- Gemini classifies replies separately from tutor wording. Resolved students get a fresh question on the same concept (slightly harder for quick learners), without an answer.
+- Sessions live in server memory for up to two hours. Notebook images are sent to Gemini for analysis and are not persisted by this app.
 
 ## Manual test cases
 
@@ -56,12 +56,12 @@ Demo video: [add demo video link]
 - React and React DOM
 - Vite and `@vitejs/plugin-react`
 - Express, Multer, CORS, and dotenv
-- OpenAI JavaScript SDK (`openai`)
+- Google Generative AI JavaScript SDK (`@google/generative-ai`)
 - Node.js built-in test runner
 
 ## Known limitations
 
-- A valid OpenAI API key, API billing/credits, and network access are required; model availability, latency, and interpretation quality vary. A ChatGPT subscription does not include API credits.
+- A valid Gemini API key and network access to Google's model service are required; model availability, latency, and interpretation quality vary.
 - Handwriting recognition is probabilistic. Retake the photo if any part is unclear; poor lighting, slanted pages, and dense notation can reduce accuracy.
 - The tutor's safety depends on model instruction following. It is prompted not to provide the student's answer or corrected step, but generative output cannot be guaranteed perfectly.
 - Sessions are in-memory and reset whenever the server restarts; this prototype has no accounts, database, or multi-instance session sharing.
