@@ -68,3 +68,4 @@ Demo video: [add demo video link]
 - Sessions are in-memory and reset whenever the server restarts; this prototype has no accounts, database, or multi-instance session sharing.
 - Uploads are limited to JPG, PNG, and WebP files up to 10 MB. The prototype has no OCR fallback or offline mode.
 
+//change
